@@ -10,4 +10,7 @@ public class LoketTiket {
     public void bukaLoket() {
         System.out.println("-> [Loket Tiket] dibuka. Loket aktif: " + jumlahLoket + ".");
     }
+        public String infoTeks() {
+        return "Loket aktif: " + jumlahLoket;
+    }
 }

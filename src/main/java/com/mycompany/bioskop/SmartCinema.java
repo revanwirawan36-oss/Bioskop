@@ -1,38 +1,36 @@
 package com.mycompany.bioskop;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.nio.charset.Charset;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Scanner;
+import java.util.Locale;
+import java.util.function.Predicate;
 
 public class SmartCinema {
-    private String namaBioskop;
+    private static final Path FILE_DATA = Path.of("data_bioskop.dat").toAbsolutePath();
+    private static final Path FILE_LOG = Path.of("log_transaksi.txt");
 
-    private Lobi lobi;
-    private LoketTiket loket;
+    private final String namaBioskop;
+    private final Lobi lobi = new Lobi("Lobi Utama", 40);
+    private final LoketTiket loket = new LoketTiket(4);
 
-    private ArrayList<Film> daftarFilm;
-    private HashMap<String, Pelanggan> dataPelanggan;
+    private ArrayList<Film> daftarFilm = new ArrayList<>();
+    private HashMap<String, Pelanggan> dataPelanggan = new HashMap<>();
 
     public SmartCinema(String namaBioskop) {
         this.namaBioskop = namaBioskop;
-
-        // komposisi: komponen dibuat di dalam constructor
-        this.lobi = new Lobi("Lobi Utama", 40);
-        this.loket = new LoketTiket(4);
-
-        this.daftarFilm = new ArrayList<>();
-        this.dataPelanggan = new HashMap<>();
     }
 
     public void bukaBioskop() {
-        System.out.println("\n*** Menginisialisasi sistem " + this.namaBioskop + " ***");
+        System.out.println("\n*** Menginisialisasi sistem " + namaBioskop + " ***");
         lobi.bukaLobi();
         loket.bukaLoket();
     }
@@ -41,14 +39,14 @@ public class SmartCinema {
         System.out.println("\n--- Info Gedung " + namaBioskop + " ---");
         lobi.bukaLobi();
         loket.bukaLoket();
-        System.out.println("Total film     : " + daftarFilm.size());
-        System.out.println("Total pelanggan: " + dataPelanggan.size());
+        System.out.println("Total film     : " + getJumlahFilm());
+        System.out.println("Total pelanggan: " + getJumlahPelanggan());
     }
 
-    // ===== film (agregasi: arraylist) =====
-    public void tambahFilm(Film f) {
-        daftarFilm.add(f);
-        System.out.println("Sukses! Film \"" + f.getJudul() + "\" berhasil ditambahkan. (Total film: " + daftarFilm.size() + ")");
+    public void tambahFilm(Film film) {
+        daftarFilm.add(film);
+        System.out.printf("Sukses! Film \"%s\" ditambahkan. (Total film: %d)%n",
+                film.getJudul(), getJumlahFilm());
     }
 
     public void lihatSemuaFilm() {
@@ -56,6 +54,7 @@ public class SmartCinema {
             System.out.println("Belum ada film yang tersimpan.");
             return;
         }
+
         cetakHeader();
         for (int i = 0; i < daftarFilm.size(); i++) {
             System.out.printf("%-3d", i + 1);
@@ -71,151 +70,142 @@ public class SmartCinema {
     }
 
     public void cariFilm(String judul) throws FilmTidakDitemukanException {
-        System.out.println("\nHasil pencarian judul \"" + judul + "\":");
-        cetakHeader();
-        int ditemukan = 0;
-        for (int i = 0; i < daftarFilm.size(); i++) {
-            if (daftarFilm.get(i).getJudul().toLowerCase().contains(judul.trim().toLowerCase())) {
-                System.out.printf("%-3d", i + 1);
-                daftarFilm.get(i).tampilkanInfo();
-                ditemukan++;
-            }
-        }
-        if (ditemukan == 0) {
-            throw new FilmTidakDitemukanException("Gagal: film dengan judul '" + judul + "' tidak terdaftar di sistem.");
-        }
-        System.out.println("Ditemukan " + ditemukan + " film.");
+        String kataKunci = judul.trim().toLowerCase(Locale.ROOT);
+        cetakHasilPencarian("judul \"" + judul + "\"",
+                film -> film.getJudul().toLowerCase(Locale.ROOT).contains(kataKunci));
     }
 
     public void cariFilm(String genre, double hargaMaks) throws FilmTidakDitemukanException {
-        System.out.println("\nHasil pencarian genre \"" + genre + "\" dengan harga <= Rp"
-                + String.format("%,.0f", hargaMaks) + ":");
-        cetakHeader();
-        int ditemukan = 0;
-        for (int i = 0; i < daftarFilm.size(); i++) {
-            Film f = daftarFilm.get(i);
-            if (f.getGenre().equalsIgnoreCase(genre.trim()) && f.hitungHargaTiket() <= hargaMaks) {
-                System.out.printf("%-3d", i + 1);
-                f.tampilkanInfo();
-                ditemukan++;
-            }
-        }
-        if (ditemukan == 0) {
-            throw new FilmTidakDitemukanException("Gagal: tidak ada film genre '" + genre + "' dengan harga <= Rp"
-                    + String.format("%,.0f", hargaMaks) + ".");
-        }
-        System.out.println("Ditemukan " + ditemukan + " film.");
+        String kriteria = String.format("genre \"%s\" dengan harga <= Rp%,.0f", genre, hargaMaks);
+        cetakHasilPencarian(kriteria, film -> film.getGenre().equalsIgnoreCase(genre.trim())
+                && film.hitungHargaTiket() <= hargaMaks);
     }
 
     public void cariFilm(int durasiMaks) throws FilmTidakDitemukanException {
-        System.out.println("\nHasil pencarian film dengan durasi <= " + durasiMaks + " menit:");
-        cetakHeader();
-        int ditemukan = 0;
-        for (int i = 0; i < daftarFilm.size(); i++) {
-            if (daftarFilm.get(i).getDurasiMenit() <= durasiMaks) {
-                System.out.printf("%-3d", i + 1);
-                daftarFilm.get(i).tampilkanInfo();
-                ditemukan++;
-            }
-        }
-        if (ditemukan == 0) {
-            throw new FilmTidakDitemukanException("Gagal: tidak ada film dengan durasi <= " + durasiMaks + " menit.");
-        }
-        System.out.println("Ditemukan " + ditemukan + " film.");
+        cetakHasilPencarian("durasi <= " + durasiMaks + " menit",
+                film -> film.getDurasiMenit() <= durasiMaks);
     }
 
-    // ===== pelanggan (agregasi: hashmap) =====
-    public void tambahPelanggan(Pelanggan p) throws Exception {
-        if (dataPelanggan.containsKey(p.getId())) {
-            throw new Exception("ID " + p.getId() + " sudah terdaftar atas nama "
-                    + dataPelanggan.get(p.getId()).getNama() + ".");
+    private void cetakHasilPencarian(String kriteria, Predicate<Film> cocok)
+            throws FilmTidakDitemukanException {
+        System.out.println("\nHasil pencarian " + kriteria + ":");
+        cetakHeader();
+
+        int jumlah = 0;
+        for (int i = 0; i < daftarFilm.size(); i++) {
+            Film film = daftarFilm.get(i);
+            if (cocok.test(film)) {
+                System.out.printf("%-3d", i + 1);
+                film.tampilkanInfo();
+                jumlah++;
+            }
         }
-        dataPelanggan.put(p.getId(), p);
+
+        if (jumlah == 0) {
+            throw new FilmTidakDitemukanException("Tidak ada film dengan " + kriteria + ".");
+        }
+        System.out.println("Ditemukan " + jumlah + " film.");
+    }
+
+    public void tambahPelanggan(Pelanggan pelanggan) throws Exception {
+        Pelanggan lama = dataPelanggan.putIfAbsent(pelanggan.getId(), pelanggan);
+        if (lama != null) {
+            throw new Exception("ID " + pelanggan.getId()
+                    + " sudah terdaftar atas nama " + lama.getNama() + ".");
+        }
     }
 
     public void cariPelanggan(String id) {
-        String key = id.trim().toUpperCase();
-        if (dataPelanggan.containsKey(key)) {
-            System.out.println("Ditemukan! Nama: " + dataPelanggan.get(key).getNama());
-        } else {
+        Pelanggan pelanggan = getPelanggan(id);
+        if (pelanggan == null) {
             System.out.println("Pelanggan dengan ID tersebut tidak terdaftar.");
+            return;
         }
+        System.out.println("Ditemukan! Nama: " + pelanggan.getNama());
     }
 
     public void lihatSemuaPelanggan() {
-        System.out.println("Total Pelanggan Terdaftar: " + dataPelanggan.size());
-        for (Pelanggan p : dataPelanggan.values()) {
-            System.out.println("- ID: " + p.getId() + " | Nama: " + p.getNama());
+        System.out.println("Total Pelanggan Terdaftar: " + getJumlahPelanggan());
+        for (Pelanggan pelanggan : dataPelanggan.values()) {
+            System.out.println("- ID: " + pelanggan.getId() + " | Nama: " + pelanggan.getNama());
         }
     }
 
-    // ===== file i/o teks =====
-    public void bacaLogTransaksi() {
+        public void bacaLogTransaksi() {
         System.out.println("\n--- Riwayat Log Transaksi ---");
         try {
-            File fileLog = new File("log_transaksi.txt");
-            if (!fileLog.exists()) {
-                System.out.println("Belum ada log transaksi.");
-                return;
+            String teks = bacaLogTeks();
+            System.out.print(teks.isBlank() ? "Belum ada log transaksi.\n" : teks);
+        } catch (IOException e) {
+            System.out.println("Gagal membuka file log: " + e.getMessage());
+        }
+    }
+    public void simpanData() throws IOException {
+        Path sementara = Files.createTempFile(FILE_DATA.getParent(), "data-bioskop-", ".tmp");
+        try {
+            try (ObjectOutputStream output =
+                    new ObjectOutputStream(Files.newOutputStream(sementara))) {
+                output.writeObject(daftarFilm);
+                output.writeObject(dataPelanggan);
             }
-            Scanner mesinBaca = new Scanner(fileLog);
-            while (mesinBaca.hasNextLine()) {
-                System.out.println(mesinBaca.nextLine());
+
+            try {
+                Files.move(sementara, FILE_DATA, StandardCopyOption.ATOMIC_MOVE,
+                        StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(sementara, FILE_DATA, StandardCopyOption.REPLACE_EXISTING);
             }
-            mesinBaca.close();
-        } catch (FileNotFoundException e) {
-            System.out.println("Gagal membuka file log.");
+        } finally {
+            Files.deleteIfExists(sementara);
         }
     }
 
-    // ===== serialization =====
+    @SuppressWarnings("unchecked")
+    public boolean muatData() throws IOException {
+        try (ObjectInputStream input =
+                new ObjectInputStream(Files.newInputStream(FILE_DATA))) {
+            Object film = input.readObject();
+            Object pelanggan = input.readObject();
+
+            if (!(film instanceof ArrayList<?> daftar)
+                    || !(pelanggan instanceof HashMap<?, ?> peta)
+                    || daftar.stream().anyMatch(item -> !(item instanceof Film))
+                    || peta.entrySet().stream().anyMatch(item ->
+                            !(item.getKey() instanceof String)
+                                    || !(item.getValue() instanceof Pelanggan))) {
+                throw new IOException("Format data_bioskop.dat tidak valid.");
+            }
+
+            daftarFilm = (ArrayList<Film>) daftar;
+            dataPelanggan = (HashMap<String, Pelanggan>) peta;
+            Film.setTotalFilmDibuat(daftarFilm.size());
+            return true;
+        } catch (NoSuchFileException e) {
+            return false;
+        } catch (ClassNotFoundException e) {
+            throw new IOException("Class untuk membaca data tidak ditemukan.", e);
+        }
+    }
+
     public void simpanDataKeFile() {
         try {
-            FileOutputStream fileKeluar = new FileOutputStream("data_bioskop.dat");
-            ObjectOutputStream mesinPembeku = new ObjectOutputStream(fileKeluar);
-
-            mesinPembeku.writeObject(daftarFilm);
-            mesinPembeku.writeObject(dataPelanggan);
-
-            mesinPembeku.close();
-            System.out.println("-> [SYSTEM LOG] Data berhasil disimpan (Serialization) ke data_bioskop.dat. "
-                    + "Film: " + daftarFilm.size() + ", Pelanggan: " + dataPelanggan.size());
+            simpanData();
+            System.out.println("Data berhasil disimpan ke data_bioskop.dat.");
         } catch (IOException e) {
-            System.out.println("-> [SYSTEM ERROR] Gagal menyimpan data: " + e.getMessage());
+            System.out.println("Gagal menyimpan data: " + e.getMessage());
         }
     }
 
-    // ===== deserialization =====
-    @SuppressWarnings("unchecked")
     public void muatDataDariFile() {
-        File cekFile = new File("data_bioskop.dat");
-        if (!cekFile.exists()) {
-            System.out.println("-> [SYSTEM LOG] Belum ada file data_bioskop.dat, mulai dari data kosong.");
-            return;
-        }
         try {
-            FileInputStream fileMasuk = new FileInputStream(cekFile);
-            ObjectInputStream mesinPembangkit = new ObjectInputStream(fileMasuk);
-
-            ArrayList<Film> filmMuat = (ArrayList<Film>) mesinPembangkit.readObject();
-            HashMap<String, Pelanggan> pelangganMuat = (HashMap<String, Pelanggan>) mesinPembangkit.readObject();
-
-            mesinPembangkit.close();
-
-            this.daftarFilm = filmMuat;
-            this.dataPelanggan = pelangganMuat;
-
-            // variabel static tidak ikut diserialize
-            Film.setTotalFilmDibuat(daftarFilm.size());
-
-            System.out.println("-> [SYSTEM LOG] Data berhasil dimuat (Deserialization) dari data_bioskop.dat. "
-                    + "Film: " + daftarFilm.size() + ", Pelanggan: " + dataPelanggan.size());
-        } catch (Exception e) {
-            System.out.println("-> [SYSTEM ERROR] Gagal memuat data: " + e.getMessage());
+            System.out.println(muatData()
+                    ? "Data berhasil dimuat dari data_bioskop.dat."
+                    : "Belum ada file data_bioskop.dat.");
+        } catch (IOException e) {
+            System.out.println("Gagal memuat data: " + e.getMessage());
         }
     }
 
-    // ===== getter =====
     public Pelanggan getPelanggan(String id) {
         return dataPelanggan.get(id.trim().toUpperCase());
     }
@@ -230,5 +220,26 @@ public class SmartCinema {
 
     public int getJumlahPelanggan() {
         return dataPelanggan.size();
+    }
+        public java.util.List<Pelanggan> getDaftarPelanggan() {
+        return dataPelanggan.values().stream()
+                .sorted(java.util.Comparator.comparing(Pelanggan::getId))
+                .toList();
+    }
+
+    public String infoGedungTeks() {
+        return namaBioskop + "\n"
+                + lobi.infoTeks() + "\n"
+                + loket.infoTeks() + "\n"
+                + "Jumlah film: " + getJumlahFilm() + "\n"
+                + "Jumlah pelanggan: " + getJumlahPelanggan();
+    }
+
+    public String bacaLogTeks() throws IOException {
+        try {
+            return Files.readString(FILE_LOG, Charset.defaultCharset());
+        } catch (NoSuchFileException e) {
+            return "";
+        }
     }
 }

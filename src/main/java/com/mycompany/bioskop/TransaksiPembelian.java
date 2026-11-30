@@ -6,56 +6,61 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 public class TransaksiPembelian {
+    private static final DateTimeFormatter FORMAT_WAKTU =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    public static void prosesBeli(Pelanggan pelanggan, Film film, int jumlah, double diskonPersen) {
-        double total = (diskonPersen > 0)
-                ? hitungTotal(film, jumlah, diskonPersen)
-                : hitungTotal(film, jumlah);
-
-        System.out.println("\n===== STRUK PEMBELIAN =====");
-        System.out.printf("Pembeli      : %s (%s)%n", pelanggan.getNama(), pelanggan.getId());
-        System.out.printf("Film         : %s (%s, %s)%n", film.getJudul(), film.getStudio(), film.getJamTayang());
-        System.out.printf("Tipe         : %s%n", film.getClass().getSimpleName());
-        System.out.printf("Harga tiket  : Rp%,.0f%n", hitungTotal(film));
-        if (film instanceof Fasilitas) {
-            System.out.println("Fasilitas    : " + ((Fasilitas) film).getDeskripsiFasilitas());
-        }
-        System.out.printf("Jumlah       : %d%n", jumlah);
-        if (diskonPersen > 0) {
-            System.out.printf("Diskon       : %.0f%%%n", diskonPersen);
-        }
-        System.out.printf("Total bayar  : Rp%,.0f%n", total);
-        System.out.println("Status       : Berhasil dicatat di sistem.");
-        System.out.println("===========================");
-
-        catatLog(pelanggan, film, jumlah, total);
-    }
-
-    // file i/o write: mode append (true) supaya log lama tidak terhapus
-    private static void catatLog(Pelanggan pelanggan, Film film, int jumlah, double total) {
-        String waktu = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-        try (FileWriter pipaTulis = new FileWriter("log_transaksi.txt", true)) {
-            String log = "[" + waktu + "] Pembeli: " + pelanggan.getNama() + " (" + pelanggan.getId() + ")"
-                    + " | Film: " + film.getJudul()
-                    + " | Jumlah: " + jumlah
-                    + " | Total: Rp" + String.format("%,.0f", total) + "\n";
-            pipaTulis.write(log);
-            System.out.println("-> [SYSTEM LOG] Transaksi dicatat ke log_transaksi.txt");
-        } catch (IOException e) {
-            System.out.println("Peringatan: Gagal menulis log transaksi ke file. " + e.getMessage());
+    public static void prosesBeli(Pelanggan pelanggan, Film film, int jumlah,
+                                  double diskonPersen) {
+        try {
+            System.out.println(beliDanCatat(pelanggan, film, jumlah, diskonPersen));
+        } catch (IOException | IllegalArgumentException e) {
+            System.out.println("Gagal mencatat transaksi: " + e.getMessage());
         }
     }
 
-    private static double hitungTotal(Film film) {
-        return film.hitungHargaTiket();
-    }
+    public static String beliDanCatat(Pelanggan pelanggan, Film film, int jumlah,
+                                     double diskonPersen) throws IOException {
+        if (jumlah <= 0) {
+            throw new IllegalArgumentException("Jumlah tiket harus lebih dari 0.");
+        }
 
-    private static double hitungTotal(Film film, int jumlah) {
-        return film.hitungHargaTiket() * jumlah;
-    }
+        if (!Double.isFinite(diskonPersen)
+                || (diskonPersen != 0 && (diskonPersen < 1 || diskonPersen > 50))) {
+            throw new IllegalArgumentException("Diskon harus kosong, 0, atau antara 1 dan 50%.");
+        }
 
-    private static double hitungTotal(Film film, int jumlah, double diskonPersen) {
-        double subtotal = hitungTotal(film, jumlah);
-        return subtotal - (subtotal * diskonPersen / 100);
+        double harga = film.hitungHargaTiket();
+        double subtotal = harga * jumlah;
+        double total = subtotal - subtotal * diskonPersen / 100;
+        if (!Double.isFinite(total)) {
+            throw new IllegalArgumentException("Total pembayaran di luar batas.");
+        }
+
+        String waktu = LocalDateTime.now().format(FORMAT_WAKTU);
+        try (FileWriter penulis = new FileWriter("log_transaksi.txt", true)) {
+            penulis.write(String.format(
+                    "[%s] Pembeli: %s (%s) | Film: %s | Jumlah: %d | Total: Rp%,.0f%n",
+                    waktu, pelanggan.getNama(), pelanggan.getId(),
+                    film.getJudul(), jumlah, total));
+        }
+
+        String fasilitas = film instanceof Fasilitas f
+                ? "\nFasilitas: " + f.getDeskripsiFasilitas()
+                : "";
+
+        return String.format("""
+                STRUK PEMBELIAN
+                Pembeli: %s (%s)
+                Film: %s (%s)
+                Studio: %s | Jam tayang: %s%s
+                Harga per tiket: Rp%,.0f
+                Jumlah tiket: %d
+                Diskon: %s%%
+                Total bayar: Rp%,.0f
+
+                Transaksi tercatat di log_transaksi.txt.
+                """, pelanggan.getNama(), pelanggan.getId(), film.getJudul(),
+                film.getTipe(), film.getStudio(), film.getJamTayang(), fasilitas,
+                harga, jumlah, Double.toString(diskonPersen), total);
     }
 }

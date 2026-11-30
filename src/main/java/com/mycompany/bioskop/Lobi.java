@@ -12,4 +12,7 @@ public class Lobi {
     public void bukaLobi() {
         System.out.println("-> [" + namaRuangan + "] dibuka. Kapasitas: " + kapasitasKursi + " kursi.");
     }
+        public String infoTeks() {
+        return namaRuangan + " | Kapasitas " + kapasitasKursi + " kursi";
+    }
 }
