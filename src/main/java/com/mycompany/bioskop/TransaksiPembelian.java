@@ -19,14 +19,20 @@ public class TransaksiPembelian {
     }
 
     public static String beliDanCatat(Pelanggan pelanggan, Film film, int jumlah,
-                                     double diskonPersen) throws IOException {
+                                      double diskonPersen) throws IOException {
+        return beliDanCatat(pelanggan, film, jumlah, diskonPersen, "", "");
+    }
+
+    public static String beliDanCatat(Pelanggan pelanggan, Film film, int jumlah,
+                                      double diskonPersen, String pembayaran,
+                                      String catatan) throws IOException {
         if (jumlah <= 0) {
             throw new IllegalArgumentException("Jumlah tiket harus lebih dari 0.");
         }
 
         if (!Double.isFinite(diskonPersen)
                 || (diskonPersen != 0 && (diskonPersen < 1 || diskonPersen > 50))) {
-            throw new IllegalArgumentException("Diskon harus kosong, 0, atau antara 1 dan 50%.");
+            throw new IllegalArgumentException("Diskon harus 0 atau antara 1 dan 50%.");
         }
 
         double harga = film.hitungHargaTiket();
@@ -36,17 +42,31 @@ public class TransaksiPembelian {
             throw new IllegalArgumentException("Total pembayaran di luar batas.");
         }
 
+        String metode = pembayaran.strip();
+        String isiCatatan = catatan.strip();
+
+        String rincianLog = metode.isEmpty() ? "" : " | Pembayaran: " + metode;
+        if (!isiCatatan.isEmpty()) {
+            rincianLog += " | Catatan: " + isiCatatan.replaceAll("\\R+", " ");
+        }
+
         String waktu = LocalDateTime.now().format(FORMAT_WAKTU);
         try (FileWriter penulis = new FileWriter("log_transaksi.txt", true)) {
             penulis.write(String.format(
-                    "[%s] Pembeli: %s (%s) | Film: %s | Jumlah: %d | Total: Rp%,.0f%n",
+                    "[%s] Pembeli: %s (%s) | Film: %s | Jumlah: %d | Total: Rp%,.0f%s%n",
                     waktu, pelanggan.getNama(), pelanggan.getId(),
-                    film.getJudul(), jumlah, total));
+                    film.getJudul(), jumlah, total, rincianLog
+            ));
         }
 
         String fasilitas = film instanceof Fasilitas f
                 ? "\nFasilitas: " + f.getDeskripsiFasilitas()
                 : "";
+
+        String rincianStruk = metode.isEmpty() ? "" : "\nPembayaran: " + metode;
+        if (!isiCatatan.isEmpty()) {
+            rincianStruk += "\nCatatan: " + isiCatatan;
+        }
 
         return String.format("""
                 STRUK PEMBELIAN
@@ -56,11 +76,11 @@ public class TransaksiPembelian {
                 Harga per tiket: Rp%,.0f
                 Jumlah tiket: %d
                 Diskon: %s%%
-                Total bayar: Rp%,.0f
+                Total bayar: Rp%,.0f%s
 
                 Transaksi tercatat di log_transaksi.txt.
-                """, pelanggan.getNama(), pelanggan.getId(), film.getJudul(),
-                film.getTipe(), film.getStudio(), film.getJamTayang(), fasilitas,
-                harga, jumlah, Double.toString(diskonPersen), total);
+                """, pelanggan.getNama(), pelanggan.getId(), film.getJudul(), film.getTipe(),
+                film.getStudio(), film.getJamTayang(), fasilitas, harga, jumlah,
+                Double.toString(diskonPersen), total, rincianStruk);
     }
 }

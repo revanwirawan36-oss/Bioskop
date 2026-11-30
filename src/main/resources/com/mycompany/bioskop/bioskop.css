@@ -260,3 +260,33 @@
     -fx-background-color: #202e43;
     -fx-text-fill: #edf2f9;
 }
+.transaction-window,
+.transaction-window > .viewport {
+    -fx-background-color: #0e1521;
+}
+
+.transaction-area {
+    -fx-padding: 22;
+}
+
+.transaction-area .check-box,
+.transaction-area .radio-button {
+    -fx-text-fill: #edf2f9;
+}
+
+.transaction-area .text-area,
+.transaction-area .text-area .content {
+    -fx-background-color: #101a2a;
+    -fx-background-radius: 8;
+}
+
+.transaction-area .text-area {
+    -fx-text-fill: #edf2f9;
+    -fx-prompt-text-fill: #9fade0;
+    -fx-border-color: #40536e;
+    -fx-border-radius: 8;
+}
+
+.transaction-area .text-area:focused {
+    -fx-border-color: #ffcb71;
+}

@@ -1,13 +1,18 @@
 package com.mycompany.bioskop;
 
 import java.io.IOException;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
@@ -22,6 +27,8 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 import javafx.util.StringConverter;
 
 public class MenuOperasionalFX {
@@ -99,54 +106,44 @@ public class MenuOperasionalFX {
     }
 
     private void bukaTransaksi() {
-        ComboBox<Film> film = pemilihFilm();
-        if (film.getItems().isEmpty()) {
+        if (cinema.getJumlahFilm() == 0) {
             tampilkan("Transaksi Tiket", "Tambahkan film ke katalog terlebih dahulu.");
             return;
         }
 
-        TextField id = new TextField();
-        id.setPromptText("Contoh: PLG001");
-
-        TextField jumlah = new TextField("1");
-
-        TextField diskon = new TextField();
-        diskon.setPromptText("Kosong atau 0 untuk tanpa diskon");
-
-        TextArea hasil = keluaran(
-                "Masukkan ID pelanggan, pilih film, lalu catat pembelian.");
-
-        Button beli = new Button("Catat Pembelian");
-        beli.getStyleClass().add("primary");
-        beli.setOnAction(event -> {
-            try {
-                Pelanggan pembeli = cinema.getPelanggan(id.getText());
-                if (pembeli == null) {
-                    throw new IllegalArgumentException("ID pelanggan belum terdaftar.");
-                }
-
-                int tiket = bilanganPositif(jumlah.getText(), "Jumlah tiket");
-                double potongan = diskon.getText().isBlank()
-                        ? 0 : angka(diskon.getText(), "Diskon");
-
-                String struk = TransaksiPembelian.beliDanCatat(
-                        pembeli, film.getValue(), tiket, potongan);
-                hasil.setText(struk);
-
-                // Satu transaksi per pembukaan form agar klik ulang tidak mencatat dua kali.
-                beli.setDisable(true);
-            } catch (IllegalArgumentException | IOException e) {
-                hasil.setText("Transaksi gagal. " + e.getMessage());
+        try {
+            URL fxml = MenuOperasionalFX.class.getResource(
+                    "/com/mycompany/bioskop/TransaksiView.fxml");
+            if (fxml == null) {
+                throw new IOException(
+                        "TransaksiView.fxml tidak ditemukan di folder resources.");
             }
-        });
 
-        bukaDialog("Transaksi Tiket", new VBox(12,
-                bidang("ID pelanggan", id),
-                bidang("Film", film),
-                bidang("Jumlah tiket", jumlah),
-                bidang("Diskon (%)", diskon),
-                beli,
-                hasil));
+            FXMLLoader loader = new FXMLLoader(fxml);
+            Parent tampilan = loader.load();
+
+            TransaksiController controller = loader.getController();
+            controller.pasangData(cinema);
+
+            Scene scene = new Scene(tampilan, 820, 620);
+            scene.getStylesheets().addAll(pemilik.getScene().getStylesheets());
+
+            Stage jendela = new Stage();
+            jendela.initOwner(pemilik.getScene().getWindow());
+            jendela.initModality(Modality.WINDOW_MODAL);
+            jendela.setTitle("Smart Cinema | Transaksi Tiket");
+            jendela.setMinWidth(740);
+            jendela.setMinHeight(510);
+            jendela.setScene(scene);
+            jendela.show();
+        } catch (IOException e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.initOwner(pemilik.getScene().getWindow());
+            alert.setTitle("Smart Cinema");
+            alert.setHeaderText("Form transaksi gagal dibuka");
+            alert.setContentText(e.getMessage());
+            alert.showAndWait();
+        }
     }
 
     private void bukaPelanggan() {
@@ -223,7 +220,8 @@ public class MenuOperasionalFX {
             tambahan = "\nFasilitas: " + fasilitas.getDeskripsiFasilitas();
         }
 
-        return String.format("Memutar %s (%s) di %s pukul %s selama %d menit.%n%s%s",
+        return String.format(
+                "Memutar %s (%s) di %s pukul %s selama %d menit.%n%s%s",
                 film.getJudul(), film.getTipe(), film.getStudio(), film.getJamTayang(),
                 film.getDurasiMenit(), proses, tambahan);
     }
@@ -338,9 +336,10 @@ public class MenuOperasionalFX {
                 return hasil;
             }
         } catch (NumberFormatException e) {
-            // Pesan yang sama untuk format dan nilai yang tidak valid.
+            // Gunakan pesan yang sama untuk format dan nilai yang tidak valid.
         }
-        throw new IllegalArgumentException(kolom + " harus berupa bilangan bulat positif.");
+        throw new IllegalArgumentException(
+                kolom + " harus berupa bilangan bulat positif.");
     }
 
     private static double angka(String teks, String kolom) {
@@ -350,8 +349,9 @@ public class MenuOperasionalFX {
                 return hasil;
             }
         } catch (NumberFormatException e) {
-            // Pesan yang sama untuk format dan nilai yang tidak valid.
+            // Gunakan pesan yang sama untuk format dan nilai yang tidak valid.
         }
-        throw new IllegalArgumentException(kolom + " harus berupa angka tanpa pemisah ribuan.");
+        throw new IllegalArgumentException(
+                kolom + " harus berupa angka tanpa pemisah ribuan.");
     }
 }
