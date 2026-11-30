@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<TabPane xmlns:fx="http://javafx.com/fxml/1"
+         fx:controller="com.mycompany.bioskop.controller.OperasionalController"
+         fx:id="tabPane" tabClosingPolicy="UNAVAILABLE" styleClass="operational-window">
+    <tabs>
+        <Tab fx:id="tabPencarian" text="Pencarian Lanjutan">
+            <VBox spacing="10" styleClass="operation-panel">
+                <Label text="Cari Genre dan Harga" styleClass="film-title"/>
+                <HBox spacing="8">
+                    <TextField fx:id="genre" promptText="Genre" accessibleText="Genre"
+                               HBox.hgrow="ALWAYS"/>
+                    <TextField fx:id="hargaMaksimum" promptText="Harga maksimum (Rp)"
+                               accessibleText="Harga maksimum" HBox.hgrow="ALWAYS"/>
+                    <Button text="Cari" styleClass="secondary" onAction="#cariGenre"/>
+                </HBox>
+                <Label text="Cari Durasi" styleClass="film-title"/>
+                <HBox spacing="8">
+                    <TextField fx:id="durasiMaksimum" promptText="Durasi maksimum (menit)"
+                               accessibleText="Durasi maksimum" HBox.hgrow="ALWAYS"/>
+                    <Button text="Cari" styleClass="secondary" onAction="#cariDurasi"/>
+                </HBox>
+                <TextArea fx:id="hasilPencarian" editable="false" wrapText="true"
+                          promptText="Hasil pencarian akan tampil di sini." VBox.vgrow="ALWAYS"/>
+            </VBox>
+        </Tab>
+
+        <Tab fx:id="tabSimulasi" text="Simulasi">
+            <VBox spacing="10" styleClass="operation-panel">
+                <Label text="Simulasi Pemutaran" styleClass="film-title"/>
+                <ComboBox fx:id="pilihanFilm" accessibleText="Pilih film untuk simulasi"
+                          promptText="Pilih film"/>
+                <HBox spacing="8">
+                    <Button text="Putar Film Terpilih" styleClass="secondary"
+                            onAction="#simulasiSatu"/>
+                    <Button text="Putar Semua Jadwal" styleClass="secondary"
+                            onAction="#simulasiSemua"/>
+                </HBox>
+                <TextArea fx:id="hasilSimulasi" editable="false" wrapText="true"
+                          promptText="Hasil simulasi akan tampil di sini." VBox.vgrow="ALWAYS"/>
+            </VBox>
+        </Tab>
+
+        <Tab fx:id="tabPelanggan" text="Pelanggan">
+            <VBox spacing="10" styleClass="operation-panel">
+                <Label text="Manajemen Pelanggan" styleClass="film-title"/>
+                <TextField fx:id="idPelanggan" accessibleText="ID pelanggan" promptText="ID pelanggan"/>
+                <TextField fx:id="namaPelanggan" accessibleText="Nama pelanggan" promptText="Nama pelanggan"/>
+                <HBox spacing="8">
+                    <Button text="Tambah" styleClass="primary" onAction="#tambahPelanggan"/>
+                    <Button text="Cari ID" styleClass="secondary" onAction="#cariPelanggan"/>
+                    <Button text="Lihat Semua" styleClass="secondary" onAction="#lihatSemuaPelanggan"/>
+                </HBox>
+                <TextArea fx:id="hasilPelanggan" editable="false" wrapText="true" VBox.vgrow="ALWAYS"/>
+            </VBox>
+        </Tab>
+
+        <Tab fx:id="tabGedung" text="Info Gedung">
+            <VBox spacing="10" styleClass="operation-panel">
+                <Label text="Info Gedung" styleClass="film-title"/>
+                <TextArea fx:id="infoGedung" editable="false" wrapText="true" VBox.vgrow="ALWAYS"/>
+            </VBox>
+        </Tab>
+
+        <Tab fx:id="tabLog" text="Log Transaksi">
+            <VBox spacing="10" styleClass="operation-panel">
+                <Label text="Log Transaksi" styleClass="film-title"/>
+                <Button text="Muat Ulang Log" styleClass="secondary" onAction="#perbaruiLog"/>
+                <TextArea fx:id="logTransaksi" editable="false" wrapText="true" VBox.vgrow="ALWAYS"/>
+            </VBox>
+        </Tab>
+    </tabs>
+</TabPane>

@@ -1,4 +1,4 @@
-package com.mycompany.bioskop;
+package com.mycompany.bioskop.model;
 
 import java.io.Serializable;
 
@@ -115,5 +115,24 @@ public abstract class Film implements Serializable {
     public void simulasiTayang() {
         System.out.printf("Memutar \"%s\" di %s pukul %s (%d menit).%n",
                 judul, studio, jamTayang, durasiMenit);
+    }
+    public String simulasiTeks() {
+        String proses = switch (getTipe()) {
+            case "2D" -> "Proyektor standar menyala.";
+            case "3D" -> "Kacamata 3D dibagikan dan proyektor dual-lens menyala.";
+            case "IMAX" -> "Proyektor laser dan audio 12 kanal dinyalakan.";
+            case "4DX" -> "Kursi bergerak dan efek khusus disinkronkan dengan adegan.";
+            default -> "Pemutaran dimulai.";
+        };
+
+        String tambahan = "";
+        if (this instanceof Film2D film2D) {
+            tambahan = "\nSubtitle: " + film2D.getBahasaSubtitle();
+        } else if (this instanceof Fasilitas fasilitas) {
+            tambahan = "\nFasilitas: " + fasilitas.getDeskripsiFasilitas();
+        }
+
+        return String.format("Memutar %s (%s) di %s pukul %s selama %d menit.%n%s%s",
+                judul, getTipe(), studio, jamTayang, durasiMenit, proses, tambahan);
     }
 }

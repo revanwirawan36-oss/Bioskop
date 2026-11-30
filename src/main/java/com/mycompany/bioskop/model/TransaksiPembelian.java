@@ -1,4 +1,4 @@
-package com.mycompany.bioskop;
+package com.mycompany.bioskop.model;
 
 import java.io.FileWriter;
 import java.io.IOException;
@@ -29,7 +29,6 @@ public class TransaksiPembelian {
         if (jumlah <= 0) {
             throw new IllegalArgumentException("Jumlah tiket harus lebih dari 0.");
         }
-
         if (!Double.isFinite(diskonPersen)
                 || (diskonPersen != 0 && (diskonPersen < 1 || diskonPersen > 50))) {
             throw new IllegalArgumentException("Diskon harus 0 atau antara 1 dan 50%.");
@@ -44,7 +43,6 @@ public class TransaksiPembelian {
 
         String metode = pembayaran.strip();
         String isiCatatan = catatan.strip();
-
         String rincianLog = metode.isEmpty() ? "" : " | Pembayaran: " + metode;
         if (!isiCatatan.isEmpty()) {
             rincianLog += " | Catatan: " + isiCatatan.replaceAll("\\R+", " ");
@@ -55,14 +53,12 @@ public class TransaksiPembelian {
             penulis.write(String.format(
                     "[%s] Pembeli: %s (%s) | Film: %s | Jumlah: %d | Total: Rp%,.0f%s%n",
                     waktu, pelanggan.getNama(), pelanggan.getId(),
-                    film.getJudul(), jumlah, total, rincianLog
-            ));
+                    film.getJudul(), jumlah, total, rincianLog));
         }
 
         String fasilitas = film instanceof Fasilitas f
                 ? "\nFasilitas: " + f.getDeskripsiFasilitas()
                 : "";
-
         String rincianStruk = metode.isEmpty() ? "" : "\nPembayaran: " + metode;
         if (!isiCatatan.isEmpty()) {
             rincianStruk += "\nCatatan: " + isiCatatan;

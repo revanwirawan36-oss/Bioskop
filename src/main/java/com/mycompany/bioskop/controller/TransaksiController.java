@@ -1,9 +1,12 @@
-package com.mycompany.bioskop;
+package com.mycompany.bioskop.controller;
+
+import com.mycompany.bioskop.model.Film;
+import com.mycompany.bioskop.model.Pelanggan;
+import com.mycompany.bioskop.model.SmartCinema;
+import com.mycompany.bioskop.model.TransaksiPembelian;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
-
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -59,24 +62,16 @@ public class TransaksiController {
     }
 
     public void pasangData(SmartCinema cinema) {
-    this.cinema = cinema;
-
-    List<Film> film = new ArrayList<>();
-    for (int i = 0; i < cinema.getJumlahFilm(); i++) {
-        film.add(cinema.getFilm(i));
-    }
-    pilihanFilm.getItems().setAll(film);
+        this.cinema = cinema;
+        pilihanFilm.getItems().setAll(cinema.getDaftarFilm());
     }
 
     @FXML
     private void pilihPelanggan() {
         List<Pelanggan> pelanggan = cinema.getDaftarPelanggan();
         if (pelanggan.isEmpty()) {
-            beriPesan(
-                    Alert.AlertType.WARNING,
-                    "Daftar pelanggan kosong",
-                    "Tambahkan pelanggan dulu melalui menu Manajemen Pelanggan."
-            );
+            beriPesan(Alert.AlertType.WARNING, "Daftar pelanggan kosong",
+                    "Tambahkan pelanggan dulu melalui menu Manajemen Pelanggan.");
             return;
         }
 
@@ -84,17 +79,13 @@ public class TransaksiController {
                 .map(p -> p.getId() + " | " + p.getNama())
                 .toList();
 
-        ChoiceDialog<String> dialog =
-                new ChoiceDialog<>(labelPelanggan.get(0), labelPelanggan);
+        ChoiceDialog<String> dialog = new ChoiceDialog<>(labelPelanggan.get(0), labelPelanggan);
         dialog.initOwner(idPelanggan.getScene().getWindow());
         dialog.setTitle("Pilih Pelanggan");
         dialog.setHeaderText("Pelanggan terdaftar");
         dialog.setContentText("Pilih pelanggan");
-
-        dialog.showAndWait().ifPresent(pilihan -> {
-            int indeks = labelPelanggan.indexOf(pilihan);
-            idPelanggan.setText(pelanggan.get(indeks).getId());
-        });
+        dialog.showAndWait().ifPresent(pilihan ->
+                idPelanggan.setText(pelanggan.get(labelPelanggan.indexOf(pilihan)).getId()));
     }
 
     @FXML
@@ -128,20 +119,15 @@ public class TransaksiController {
             }
 
             String hasil = TransaksiPembelian.beliDanCatat(
-                    pelanggan, film, jumlah, potongan, pembayaran, catatan.getText()
-            );
+                    pelanggan, film, jumlah, potongan, pembayaran, catatan.getText());
 
             struk.setText(hasil);
             struk.positionCaret(0);
             status.setText("Transaksi berhasil dicatat.");
             tombolBeli.setDisable(true);
             tombolBaru.setDisable(false);
-
-            beriPesan(
-                    Alert.AlertType.INFORMATION,
-                    "Transaksi berhasil",
-                    "Struk sudah tampil dan pembelian tercatat di log transaksi."
-            );
+            beriPesan(Alert.AlertType.INFORMATION, "Transaksi berhasil",
+                    "Struk sudah tampil dan pembelian tercatat di log transaksi.");
         } catch (IllegalArgumentException e) {
             status.setText(e.getMessage());
             beriPesan(Alert.AlertType.WARNING, "Periksa input", e.getMessage());
@@ -198,18 +184,13 @@ public class TransaksiController {
 
     private boolean konfirmasi(Pelanggan pelanggan, Film film, int jumlah,
                                double potongan, String pembayaran) {
-        ButtonType catat = new ButtonType(
-                "Catat Pembelian", ButtonBar.ButtonData.OK_DONE
-        );
+        ButtonType catat = new ButtonType("Catat Pembelian", ButtonBar.ButtonData.OK_DONE);
         String ringkasan = String.format(
                 "%s (%s)%n%s | %s | %s%n%d tiket | Diskon %s%% | %s",
                 pelanggan.getNama(), pelanggan.getId(), film.getJudul(), film.getStudio(),
-                film.getJamTayang(), jumlah, Double.toString(potongan), pembayaran
-        );
+                film.getJamTayang(), jumlah, Double.toString(potongan), pembayaran);
 
-        Alert alert = new Alert(
-                Alert.AlertType.CONFIRMATION, ringkasan, catat, ButtonType.CANCEL
-        );
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, ringkasan, catat, ButtonType.CANCEL);
         alert.initOwner(idPelanggan.getScene().getWindow());
         alert.setTitle("Konfirmasi Transaksi");
         alert.setHeaderText("Catat pembelian ini?");

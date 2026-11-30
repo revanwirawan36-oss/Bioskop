@@ -1,9 +1,11 @@
-package com.mycompany.bioskop;
+package com.mycompany.bioskop.model;
 
 /**
  * 
  */
 public class Film4DX extends Film implements Fasilitas {
+    private static final long serialVersionUID = 9159231961778835441L;
+
     private static final double BIAYA_PER_EFEK = 5000; 
 
     private int jumlahEfek; 

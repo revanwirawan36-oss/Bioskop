@@ -2,3 +2,7 @@
 [2026-11-11 11:12:05] Pembeli: Budi Santoso (PLG001) | Film: Avatar: Samudra | Jumlah: 2 | Total: Rp120,000
 [2026-11-11 11:12:38] Pembeli: Andi Pratama (PLG004) | Film: Obsession | Jumlah: 1 | Total: Rp150,000
 [2026-11-30 22:33:46] Pembeli: Budi Santoso (PLG001) | Film: Laskar Pelangi 2 | Jumlah: 1 | Total: Rp42,750
+[2026-11-30 23:12:56] Pembeli: Siti Aminah (PLG002) | Film: Avatar: Samudra | Jumlah: 1 | Total: Rp30,000 | Pembayaran: Tunai
+[2026-11-30 23:14:03] Pembeli: Budi Santoso (PLG001) | Film: Avatar: Samudra | Jumlah: 1 | Total: Rp54,000 | Pembayaran: Tunai
+[2026-11-30 23:14:45] Pembeli: Andi Pratama (PLG004) | Film: Dune: Kiamat | Jumlah: 34 | Total: Rp2,713,200 | Pembayaran: Tunai
+[2026-11-30 23:15:15] Pembeli: Siti Aminah (PLG002) | Film: Fast Racer X | Jumlah: 1 | Total: Rp85,000 | Pembayaran: Nontunai

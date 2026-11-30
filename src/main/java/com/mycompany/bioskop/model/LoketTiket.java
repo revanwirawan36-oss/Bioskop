@@ -1,4 +1,4 @@
-package com.mycompany.bioskop;
+package com.mycompany.bioskop.model;
 
 public class LoketTiket {
     private int jumlahLoket;
@@ -10,7 +10,8 @@ public class LoketTiket {
     public void bukaLoket() {
         System.out.println("-> [Loket Tiket] dibuka. Loket aktif: " + jumlahLoket + ".");
     }
-        public String infoTeks() {
+
+    public String infoTeks() {
         return "Loket aktif: " + jumlahLoket;
     }
 }

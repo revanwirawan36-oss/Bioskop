@@ -240,32 +240,14 @@
     -fx-background-color: #2c3e57;
 }
 
-.dialog-pane,
-.dialog-pane > .header-panel {
-    -fx-background-color: #172233;
-}
-
-.dialog-pane .text-area,
-.dialog-pane .text-area .content {
-    -fx-background-color: #101a2a;
-}
-
-.dialog-pane .text-area {
-    -fx-text-fill: #edf2f9;
-    -fx-border-color: #40536e;
-    -fx-border-radius: 8;
-}
-
-.dialog-pane > .button-bar .button {
-    -fx-background-color: #202e43;
-    -fx-text-fill: #edf2f9;
-}
 .transaction-window,
-.transaction-window > .viewport {
+.transaction-window > .viewport,
+.operational-window {
     -fx-background-color: #0e1521;
 }
 
-.transaction-area {
+.transaction-area,
+.operation-panel {
     -fx-padding: 22;
 }
 
@@ -275,18 +257,26 @@
 }
 
 .transaction-area .text-area,
-.transaction-area .text-area .content {
+.transaction-area .text-area .content,
+.operation-panel .text-area,
+.operation-panel .text-area .content {
     -fx-background-color: #101a2a;
     -fx-background-radius: 8;
 }
 
-.transaction-area .text-area {
+.transaction-area .text-area,
+.operation-panel .text-area {
     -fx-text-fill: #edf2f9;
     -fx-prompt-text-fill: #9fade0;
     -fx-border-color: #40536e;
     -fx-border-radius: 8;
 }
 
-.transaction-area .text-area:focused {
+.transaction-area .text-area:focused,
+.operation-panel .text-area:focused {
     -fx-border-color: #ffcb71;
+}
+
+.operational-window > .tab-header-area > .tab-header-background {
+    -fx-background-color: #121c2c;
 }

@@ -1,5 +1,16 @@
 package com.mycompany.bioskop;
 
+import com.mycompany.bioskop.model.Fasilitas;
+import com.mycompany.bioskop.model.Film;
+import com.mycompany.bioskop.model.Film2D;
+import com.mycompany.bioskop.model.Film3D;
+import com.mycompany.bioskop.model.Film4DX;
+import com.mycompany.bioskop.model.FilmIMAX;
+import com.mycompany.bioskop.model.FilmTidakDitemukanException;
+import com.mycompany.bioskop.model.Pelanggan;
+import com.mycompany.bioskop.model.SmartCinema;
+import com.mycompany.bioskop.model.TransaksiPembelian;
+
 import java.util.InputMismatchException;
 import java.util.Locale;
 import java.util.NoSuchElementException;

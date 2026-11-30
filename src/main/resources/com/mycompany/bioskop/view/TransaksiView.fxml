@@ -12,11 +12,9 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<ScrollPane xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.mycompany.bioskop.TransaksiController"
-            fitToWidth="true"
-            hbarPolicy="NEVER"
-            styleClass="transaction-window">
+<ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="transaction-window"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.mycompany.bioskop.controller.TransaksiController">
 
     <fx:define>
         <ToggleGroup fx:id="grupPembayaran"/>
@@ -33,75 +31,52 @@
 
                     <Label text="ID pelanggan" styleClass="field-label"/>
                     <HBox spacing="8" alignment="CENTER_LEFT">
-                        <TextField fx:id="idPelanggan"
-                                   promptText="PLG001"
-                                   accessibleText="ID pelanggan"
-                                   HBox.hgrow="ALWAYS"
-                                   onKeyPressed="#tanganiTombol"/>
+                        <TextField fx:id="idPelanggan" promptText="PLG001" accessibleText="ID pelanggan"
+                                   HBox.hgrow="ALWAYS" onKeyPressed="#tanganiTombol"/>
                         <Button text="Pilih" styleClass="secondary"
                                 onAction="#pilihPelanggan"/>
                     </HBox>
 
                     <Label text="Film dan jam tayang" styleClass="field-label"/>
-                    <ComboBox fx:id="pilihanFilm"
-                              promptText="Pilih film"
+                    <ComboBox fx:id="pilihanFilm" promptText="Pilih film"
                               accessibleText="Film dan jam tayang"/>
 
                     <Label text="Jumlah tiket" styleClass="field-label"/>
-                    <TextField fx:id="jumlahTiket"
-                               text="1"
-                               accessibleText="Jumlah tiket"
+                    <TextField fx:id="jumlahTiket" text="1" accessibleText="Jumlah tiket"
                                onKeyPressed="#tanganiTombol"/>
 
                     <HBox spacing="10" alignment="CENTER_LEFT">
                         <CheckBox fx:id="pakaiPromo" text="Pakai promo"/>
-                        <TextField fx:id="diskon"
-                                   promptText="Diskon 1–50%"
-                                   accessibleText="Diskon promo"
-                                   HBox.hgrow="ALWAYS"
-                                   onKeyPressed="#tanganiTombol"/>
+                        <TextField fx:id="diskon" promptText="Diskon 1–50%" accessibleText="Diskon promo"
+                                   HBox.hgrow="ALWAYS" onKeyPressed="#tanganiTombol"/>
                     </HBox>
 
                     <Label text="Metode pembayaran" styleClass="field-label"/>
                     <HBox spacing="18">
                         <RadioButton fx:id="tunai" text="Tunai"
                                      toggleGroup="$grupPembayaran"/>
-                        <RadioButton text="Nontunai"
-                                     toggleGroup="$grupPembayaran"/>
+                        <RadioButton text="Nontunai" toggleGroup="$grupPembayaran"/>
                     </HBox>
 
                     <Label text="Catatan opsional" styleClass="field-label"/>
-                    <TextArea fx:id="catatan"
-                              prefRowCount="2"
-                              wrapText="true"
-                              accessibleText="Catatan opsional"
+                    <TextArea fx:id="catatan" prefRowCount="2" wrapText="true" accessibleText="Catatan opsional"
                               promptText="Contoh: kursi bersebelahan jika tersedia"/>
 
                     <HBox spacing="8">
-                        <Button fx:id="tombolBeli"
-                                text="Catat Pembelian"
-                                styleClass="primary"
-                                onAction="#catatPembelian"/>
-                        <Button fx:id="tombolBaru"
-                                text="Transaksi Baru"
-                                styleClass="secondary"
-                                onAction="#mulaiTransaksiBaru"/>
+                        <Button fx:id="tombolBeli" text="Catat Pembelian"
+                                styleClass="primary" onAction="#catatPembelian"/>
+                        <Button fx:id="tombolBaru" text="Transaksi Baru"
+                                styleClass="secondary" onAction="#mulaiTransaksiBaru"/>
                     </HBox>
                 </VBox>
 
                 <VBox spacing="10" prefWidth="290" HBox.hgrow="ALWAYS"
                       styleClass="panel">
                     <Label text="Struk Pembelian" styleClass="film-title"/>
-                    <TextArea fx:id="struk"
-                              editable="false"
-                              wrapText="true"
-                              accessibleText="Struk pembelian"
-                              prefRowCount="15"
-                              VBox.vgrow="ALWAYS"
+                    <TextArea fx:id="struk" editable="false" wrapText="true" accessibleText="Struk pembelian"
+                              prefRowCount="15" VBox.vgrow="ALWAYS"
                               promptText="Struk muncul setelah transaksi tercatat."/>
-                    <Label fx:id="status"
-                           wrapText="true"
-                           styleClass="muted"
+                    <Label fx:id="status" wrapText="true" styleClass="muted"
                            text="Isi data transaksi untuk membuat struk."/>
                 </VBox>
             </HBox>

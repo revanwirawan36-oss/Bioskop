@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.mycompany.bioskop.controller.DashboardController">
+    <top>
+        <HBox spacing="12" alignment="CENTER_LEFT" styleClass="top-bar">
+            <Label text="Smart Cinema" styleClass="brand"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <MenuButton text="Operasional" styleClass="operasional">
+                <items>
+                    <MenuItem text="Cari genre / harga / durasi" onAction="#bukaPencarian"/>
+                    <MenuItem text="Transaksi tiket" onAction="#bukaTransaksi"/>
+                    <MenuItem text="Simulasi pemutaran" onAction="#bukaSimulasi"/>
+                    <MenuItem text="Manajemen pelanggan" onAction="#bukaPelanggan"/>
+                    <MenuItem text="Info gedung" onAction="#bukaInfo"/>
+                    <MenuItem text="Log transaksi" onAction="#bukaLog"/>
+                    <SeparatorMenuItem/>
+                    <MenuItem text="Muat ulang data" onAction="#muatUlang"/>
+                    <MenuItem text="Simpan &amp; keluar" onAction="#simpanDanKeluar"/>
+                </items>
+            </MenuButton>
+            <Button text="Halaman Awal" styleClass="secondary" onAction="#bukaAwal"/>
+            <Button text="Simpan Data" styleClass="primary" onAction="#simpanData"/>
+        </HBox>
+    </top>
+
+    <center>
+        <HBox spacing="20" styleClass="dashboard-content">
+            <VBox spacing="14" HBox.hgrow="ALWAYS" styleClass="panel">
+                <Label text="Katalog Film" styleClass="section-title"/>
+                <HBox spacing="12" alignment="CENTER_LEFT">
+                    <TextField fx:id="pencarian" promptText="Cari judul film"
+                               accessibleText="Cari judul film" HBox.hgrow="ALWAYS"
+                               onKeyPressed="#tanganiTombolCari"/>
+                    <Label fx:id="jumlahHasil" styleClass="muted"/>
+                </HBox>
+
+                <ListView fx:id="daftar" fixedCellSize="70" VBox.vgrow="ALWAYS"
+                          accessibleText="Daftar jadwal film">
+                    <placeholder>
+                        <Label text="Tidak ada film yang cocok." styleClass="muted"/>
+                    </placeholder>
+                </ListView>
+
+                <VBox spacing="6" styleClass="film-detail">
+                    <Label fx:id="judulDetail" wrapText="true" styleClass="film-title"/>
+                    <Label fx:id="isiDetail" wrapText="true" styleClass="muted"/>
+                    <Button fx:id="tombolUbah" text="Ubah Film Terpilih"
+                            styleClass="secondary" onAction="#mulaiUbahFilm"/>
+                </VBox>
+            </VBox>
+
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER"
+                        minWidth="348" prefWidth="348" styleClass="form-scroll">
+                <content>
+                    <VBox spacing="16" styleClass="panel">
+                        <Label fx:id="judulForm" text="Tambah Film"
+                               wrapText="true" styleClass="section-title"/>
+
+                        <GridPane hgap="12" vgap="12">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="50"/>
+                                <ColumnConstraints percentWidth="50"/>
+                            </columnConstraints>
+
+                            <VBox spacing="6" GridPane.columnSpan="2">
+                                <Label text="Judul film" styleClass="field-label"/>
+                                <TextField fx:id="judul" accessibleText="Judul film"
+                                           promptText="Contoh: Laskar Pelangi"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.rowIndex="1">
+                                <Label text="Genre" styleClass="field-label"/>
+                                <TextField fx:id="genre" accessibleText="Genre" promptText="Drama"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.rowIndex="1" GridPane.columnIndex="1">
+                                <Label text="Format" styleClass="field-label"/>
+                                <ComboBox fx:id="tipe" accessibleText="Format film"
+                                          onAction="#ubahKolomTambahan"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.rowIndex="2">
+                                <Label text="Studio" styleClass="field-label"/>
+                                <TextField fx:id="studio" accessibleText="Studio" promptText="Studio 1"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.rowIndex="2" GridPane.columnIndex="1">
+                                <Label text="Jam tayang" styleClass="field-label"/>
+                                <TextField fx:id="jam" accessibleText="Jam tayang" promptText="19:30"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.rowIndex="3">
+                                <Label text="Durasi (menit)" styleClass="field-label"/>
+                                <TextField fx:id="durasi" accessibleText="Durasi" promptText="110"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.rowIndex="3" GridPane.columnIndex="1">
+                                <Label text="Harga dasar (Rp)" styleClass="field-label"/>
+                                <TextField fx:id="harga" accessibleText="Harga dasar" promptText="45000"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.rowIndex="4" GridPane.columnSpan="2">
+                                <Label fx:id="labelTambahan" text="Bahasa subtitle"
+                                       styleClass="field-label"/>
+                                <TextField fx:id="tambahan" promptText="Contoh: Indonesia"/>
+                            </VBox>
+                        </GridPane>
+
+                        <Button fx:id="tombolForm" text="Tambah ke Katalog"
+                                styleClass="primary" onAction="#simpanFilm"/>
+                        <Button fx:id="tombolBatal" text="Batal Ubah"
+                                styleClass="secondary" onAction="#batalUbah"/>
+                    </VBox>
+                </content>
+            </ScrollPane>
+        </HBox>
+    </center>
+
+    <bottom>
+        <Label fx:id="status" wrapText="true" styleClass="status"/>
+    </bottom>
+</BorderPane>

@@ -1,4 +1,4 @@
-package com.mycompany.bioskop;
+package com.mycompany.bioskop.model;
 
 public class Lobi {
     private String namaRuangan;
@@ -12,7 +12,8 @@ public class Lobi {
     public void bukaLobi() {
         System.out.println("-> [" + namaRuangan + "] dibuka. Kapasitas: " + kapasitasKursi + " kursi.");
     }
-        public String infoTeks() {
+
+    public String infoTeks() {
         return namaRuangan + " | Kapasitas " + kapasitasKursi + " kursi";
     }
 }

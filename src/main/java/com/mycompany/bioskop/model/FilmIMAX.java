@@ -1,9 +1,11 @@
-package com.mycompany.bioskop;
+package com.mycompany.bioskop.model;
 
 /**
  * Subclass: film format IMAX (layar besar, harga premium).
  */
 public class FilmIMAX extends Film implements Fasilitas {
+    private static final long serialVersionUID = -8113097219174100406L;
+
     private static final double BIAYA_PREMIUM = 0.40; // +40% dari harga dasar
 
     private double ukuranLayar; // dalam meter

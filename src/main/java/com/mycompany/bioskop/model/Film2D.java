@@ -1,9 +1,11 @@
-package com.mycompany.bioskop;
+package com.mycompany.bioskop.model;
 
 /**
  * Subclass: film format reguler 2D.
  */
 public class Film2D extends Film {
+    private static final long serialVersionUID = -5182890489460800735L;
+
     private String bahasaSubtitle;
 
     public Film2D(String judul, String genre, int durasiMenit, double hargaDasar,

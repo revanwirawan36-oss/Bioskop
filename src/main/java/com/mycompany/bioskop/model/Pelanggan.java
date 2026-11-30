@@ -1,4 +1,4 @@
-package com.mycompany.bioskop;
+package com.mycompany.bioskop.model;
 
 import java.io.Serializable;
 

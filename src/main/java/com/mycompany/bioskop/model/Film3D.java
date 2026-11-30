@@ -1,7 +1,9 @@
-package com.mycompany.bioskop;
+package com.mycompany.bioskop.model;
 
 
 public class Film3D extends Film implements Fasilitas {
+    private static final long serialVersionUID = 1486120074256209663L;
+
     private double biayaKacamata;
 
     public Film3D(String judul, String genre, int durasiMenit, double hargaDasar,

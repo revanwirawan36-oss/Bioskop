@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.mycompany.bioskop.controller.HomeController"
+            styleClass="welcome">
+    <center>
+        <VBox spacing="16" maxWidth="740" maxHeight="-Infinity"
+              alignment="CENTER_LEFT" styleClass="hero">
+            <Label text="Smart Cinema" styleClass="hero-title"/>
+            <Label text="Kelola katalog dan jadwal tayang dalam satu dashboard."
+                   wrapText="true" styleClass="hero-copy"/>
+            <Button fx:id="bukaDashboard" text="Buka Dashboard" styleClass="primary"/>
+        </VBox>
+    </center>
+</BorderPane>
